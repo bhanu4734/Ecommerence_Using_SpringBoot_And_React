@@ -10,30 +10,33 @@
   }
 
   body {
-    background-color: #f8fafc;
-    color: #1e293b;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    @apply bg-paper text-ink font-sans;
   }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
+  /* Editorial serif for page and section headings. */
+  h1, h2 {
+    @apply font-display tracking-tight;
+    font-variation-settings: "opsz" 96, "SOFT" 50;
+  }
+
+  ::selection { @apply bg-primary-200 text-ink; }
+
+  :focus-visible { @apply outline-none ring-2 ring-primary-400 ring-offset-2 ring-offset-paper; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background-color: transparent; }
-  ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+  ::-webkit-scrollbar-thumb { @apply bg-stone-300 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-stone-400; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
 }
 
 @layer components {
-  .glass {
-    background-color: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-primary-600;
   }
-
-  .glass-solid {
-    background-color: white;
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(226, 232, 240, 0.6);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
-  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }

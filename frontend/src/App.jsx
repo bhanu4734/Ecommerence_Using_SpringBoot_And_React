@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from './context/AuthContext'
+import { PageLoader } from './components/ui/Loader'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './hooks/useCartContext'
@@ -14,6 +16,7 @@ import ProductDetailPage from './pages/user/ProductDetailPage'
 import CartPage from './pages/user/CartPage'
 import CheckoutPage from './pages/user/CheckoutPage'
 import OrdersPage from './pages/user/OrdersPage'
+import ProfilePage from './pages/user/ProfilePage'
 
 import DashboardPage from './pages/admin/DashboardPage'
 import AdminUsersPage from './pages/admin/UsersPage'
@@ -27,7 +30,7 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />
 
@@ -39,6 +42,8 @@ export default function App() {
               <Route path="cart" element={<CartPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
               <Route path="orders" element={<OrdersPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route index element={<Navigate to="home" replace />} />
             </Route>
 
             {/* Admin Routes */}
@@ -48,9 +53,11 @@ export default function App() {
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="orders" element={<AdminOrdersPage />} />
               <Route path="categories" element={<AdminCategoriesPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route index element={<Navigate to="dashboard" replace />} />
             </Route>
 
-            <Route path="*" element={<Navigate to="/login" replace />} />
+            <Route path="*" element={<HomeRedirect />} />
           </Routes>
 
           <Toaster
@@ -73,4 +80,12 @@ export default function App() {
       </AuthProvider>
     </BrowserRouter>
   )
+}
+
+/** Sends visitors to the right starting page for their session. */
+function HomeRedirect() {
+  const { isAuthenticated, isAdmin, loading } = useAuth()
+  if (loading) return <PageLoader />
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return <Navigate to={isAdmin ? '/admin/dashboard' : '/user/home'} replace />
 }

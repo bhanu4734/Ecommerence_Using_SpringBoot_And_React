@@ -1,69 +1,63 @@
+import colors from 'tailwindcss/colors'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Fraunces"', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
+        // Warm neutrals everywhere the app uses `slate`.
+        slate: colors.stone,
+        // Brand accent: terracotta clay.
         primary: {
-          50:  '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          50: '#fdf5f0',
+          100: '#fbe6d9',
+          200: '#f6c9ae',
+          300: '#efa67f',
+          400: '#e6804f',
+          500: '#d9622f',
+          600: '#bf4f22',
+          700: '#9e3e1c',
+          800: '#7f331b',
+          900: '#682c19',
         },
+        ink: {
+          DEFAULT: '#1f1a17',
+          soft: '#2b2420',
+          muted: '#3a312c',
+        },
+        paper: '#faf7f2',
+        sage: { 100: '#e5ece4', 500: '#5f7d5b', 700: '#3f5a3c' },
       },
       borderRadius: {
         '2xl': '1rem',
         '3xl': '1.5rem',
       },
       boxShadow: {
-        'glass': '0 8px 32px rgba(0, 0, 0, 0.06)',
-        'glass-lg': '0 12px 48px rgba(0, 0, 0, 0.08)',
-        'glass-xl': '0 20px 60px rgba(0, 0, 0, 0.1)',
-        'glow': '0 0 20px rgba(37, 99, 235, 0.15)',
-        'glow-lg': '0 0 40px rgba(37, 99, 235, 0.2)',
+        glass: '0 1px 2px rgba(31, 26, 23, 0.04), 0 4px 16px rgba(31, 26, 23, 0.04)',
+        'glass-lg': '0 2px 4px rgba(31, 26, 23, 0.05), 0 12px 32px rgba(31, 26, 23, 0.08)',
+        'glass-xl': '0 24px 64px rgba(31, 26, 23, 0.16)',
+        glow: '0 6px 20px -6px rgba(191, 79, 34, 0.45)',
+        'glow-lg': '0 10px 28px -6px rgba(191, 79, 34, 0.55)',
       },
       animation: {
-        'fade-up': 'fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
-        'fade-in': 'fadeIn 0.3s ease forwards',
-        'slide-in': 'slideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards',
-        'scale-in': 'scaleIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards',
-        'shimmer': 'shimmer 1.5s infinite',
-        'spin-slow': 'spin 2s linear infinite',
+        shimmer: 'shimmer 1.5s infinite',
+        marquee: 'marquee 40s linear infinite',
       },
       keyframes: {
-        fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(16px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideIn: {
-          '0%': { opacity: '0', transform: 'translateX(-12px)' },
-          '100%': { opacity: '1', transform: 'translateX(0)' },
-        },
-        scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.95)' },
-          '100%': { opacity: '1', transform: 'scale(1)' },
-        },
         shimmer: {
           '0%': { backgroundPosition: '200% 0' },
           '100%': { backgroundPosition: '-200% 0' },
         },
-      },
-      backdropBlur: {
-        xs: '2px',
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
       },
     },
   },

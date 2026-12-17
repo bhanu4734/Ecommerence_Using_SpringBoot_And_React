@@ -1,0 +1,14 @@
+<!-- shadow:150 -->
+<rect x="238" y="40" width="124" height="200" rx="28" fill="url(#gMain)"/>
+<rect x="238" y="360" width="124" height="215" rx="28" fill="url(#gMain)"/>
+<g fill="{{c2}}"><circle cx="300" cy="470" r="7"/><circle cx="300" cy="505" r="7"/><circle cx="300" cy="540" r="7"/></g>
+<rect x="192" y="165" width="216" height="260" rx="64" fill="url(#gSteel)"/>
+<rect x="406" y="235" width="16" height="50" rx="8" fill="url(#gSteel)"/>
+<rect x="206" y="179" width="188" height="232" rx="52" fill="{{k1}}"/>
+<rect x="216" y="189" width="168" height="212" rx="44" fill="url(#gScreen)"/>
+<text x="300" y="282" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#fff">10:09</text>
+<g fill="none" stroke-width="8" stroke-linecap="round">
+<circle cx="300" cy="345" r="30" stroke="#fff" opacity=".15"/>
+<circle cx="300" cy="345" r="30" stroke="{{a1}}" stroke-dasharray="130 200" transform="rotate(-90 300 345)"/>
+<circle cx="300" cy="345" r="17" stroke="#fff" opacity=".15"/>
+<circle cx="300" cy="345" r="17" stroke="#7be0a4" stroke-dasharray="70 200" transform="rotate(-90 300 345)"/></g>

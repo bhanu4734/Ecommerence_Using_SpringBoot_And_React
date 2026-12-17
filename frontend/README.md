@@ -1,6 +1,6 @@
 # Frontend Application
 
-A premium, highly interactive frontend for the Nexus E-Commerce platform. Built with a focus on aesthetics, smooth animations, and a seamless user experience.
+A premium, highly interactive frontend for the Brivora e-commerce platform. Built with a focus on aesthetics, smooth animations, and a seamless user experience.
 
 ## 🚀 Tech Stack
 
@@ -15,7 +15,7 @@ A premium, highly interactive frontend for the Nexus E-Commerce platform. Built 
 
 ## ✨ Key Features
 
-- **Premium UI/UX:** Clean "Slate & Blue" aesthetic utilizing modern glassmorphism, soft shadows, and rounded interfaces.
+- **Premium UI/UX:** Warm editorial look: paper and ink neutrals with a terracotta accent, Fraunces serif headings with Plus Jakarta Sans body text, and pill-shaped controls. Products without a photo get a designed tile tinted by their category.
 - **Role-Based Routing:**
   - **User Portal:** Clean Top-Navbar navigation, product browsing, dynamic cart, and checkout flow.
   - **Admin Dashboard:** Collapsible side-navigation, statistical overviews, and data tables for managing inventory and orders.
@@ -31,12 +31,13 @@ src/
 │   ├── auth/         # ProtectedRoute logic
 │   ├── layout/       # Navbar, Footer, UserLayout, AdminLayout
 │   └── ui/           # Reusable generic components (Button, Card, Modal, etc.)
-├── context/          # AuthContext for global user state
+├── context/          # AuthContext: JWT session, login/register/profile
 ├── hooks/            # useCartContext for cart management
 ├── pages/
 │   ├── admin/        # Admin-specific pages (Dashboard, Products, Users)
-│   └── user/         # Customer-facing pages (Home, Shop, Cart)
-├── services/         # Axios configuration and API wrappers
+│   └── user/         # Customer-facing pages (Home, Shop, Cart, Checkout, Orders, Profile)
+├── services/         # Axios client (attaches the JWT, handles 401) and API wrappers
+├── utils/            # Formatting helpers
 └── index.css         # Global Tailwind directives
 ```
 
@@ -50,7 +51,9 @@ src/
 2. **Environment Variables**
    Create a `.env` file in the root based on `.env.example`:
    ```env
-   VITE_API_URL=http://localhost:8081/api
+   # Leave empty in development (Vite proxies /api to the backend).
+   # In production set it to the backend origin, e.g. https://api.example.com
+   VITE_API_BASE_URL=
    ```
 
 3. **Start Development Server**
@@ -62,4 +65,4 @@ src/
 
 ## 🎨 Design System
 
-The application strictly uses Tailwind CSS utility classes. Custom configurations (like primary colors, custom box-shadows for glass effects, and animation keyframes) are centrally defined in `tailwind.config.js`. 
+The application strictly uses Tailwind CSS utility classes. Custom configurations (like primary colors, the warm stone and terracotta palette, fonts, soft shadows, and animation keyframes) are centrally defined in `tailwind.config.js`. 

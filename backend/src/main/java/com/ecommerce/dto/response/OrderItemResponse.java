@@ -9,6 +9,7 @@ public class OrderItemResponse {
     private Long productId;
     private String productName;
     private String productImage;
+    private String categoryName;
     private Integer quantity;
     private BigDecimal unitPrice;
     private BigDecimal subtotal;

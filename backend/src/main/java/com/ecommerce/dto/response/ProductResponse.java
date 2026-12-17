@@ -1,6 +1,7 @@
 package com.ecommerce.dto.response;
 
 import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -17,4 +18,5 @@ public class ProductResponse {
     private Long categoryId;
     private String categoryName;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

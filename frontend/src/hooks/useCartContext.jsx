@@ -1,85 +1,72 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
+import toast from 'react-hot-toast'
 import { cartService } from '../services'
 import { useAuth } from '../context/AuthContext'
-import toast from 'react-hot-toast'
 
+const EMPTY_CART = { items: [], totalAmount: 0, itemCount: 0 }
 const CartContext = createContext(null)
 
 export function CartProvider({ children }) {
-  const { user, isAuthenticated } = useAuth()
-  const [cart, setCart] = useState(null)
+  const { user } = useAuth()
+  const [cart, setCart] = useState(EMPTY_CART)
   const [loading, setLoading] = useState(false)
+  const [pendingId, setPendingId] = useState(null) // which product/item is currently being updated
   const userId = user?.id
+  const isLoggedIn = !!user
 
   const fetchCart = useCallback(async () => {
-    if (!userId) {
-      setCart({ items: [], totalAmount: 0, itemCount: 0 })
-      return
-    }
+    if (!isLoggedIn) { setCart(EMPTY_CART); return }
+    setLoading(true)
     try {
-      const res = await cartService.getCart(userId)
-      setCart(res.data.data)
+      setCart(await cartService.getCart())
     } catch {
-      setCart({ items: [], totalAmount: 0, itemCount: 0 })
+      setCart(EMPTY_CART)
+    } finally {
+      setLoading(false)
     }
-  }, [userId])
+  }, [isLoggedIn, userId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { fetchCart() }, [fetchCart])
 
-  const addToCart = async (productId, quantity = 1) => {
-    if (!userId) return toast.error('Please login to add to cart')
-    setLoading(true)
+  const mutate = useCallback(async (key, action, successMsg) => {
+    setPendingId(key)
     try {
-      const res = await cartService.addItem(userId, { productId, quantity })
-      setCart(res.data.data)
-      toast.success('Added to cart')
+      setCart(await action())
+      if (successMsg) toast.success(successMsg)
+      return true
     } catch (err) {
       toast.error(err.message)
+      return false
     } finally {
-      setLoading(false)
+      setPendingId(null)
     }
-  }
+  }, [])
 
-  const updateItem = async (itemId, quantity) => {
-    if (!userId) return
-    setLoading(true)
+  const addToCart = useCallback((productId, quantity = 1) => {
+    if (!userId) { toast.error('Please log in to add to cart'); return Promise.resolve(false) }
+    return mutate(`p-${productId}`, () => cartService.addItem(productId, quantity), 'Added to cart')
+  }, [userId, mutate])
+
+  const updateItem = useCallback((itemId, quantity) =>
+    mutate(`i-${itemId}`, () => cartService.updateItem(itemId, quantity)), [mutate])
+
+  const removeItem = useCallback((itemId) =>
+    mutate(`i-${itemId}`, () => cartService.removeItem(itemId), 'Item removed'), [mutate])
+
+  const clearCart = useCallback(async () => {
     try {
-      const res = await cartService.updateItem(userId, itemId, { productId: 0, quantity })
-      setCart(res.data.data)
+      await cartService.clearCart()
+      setCart(EMPTY_CART)
     } catch (err) {
       toast.error(err.message)
-    } finally {
-      setLoading(false)
     }
-  }
+  }, [])
 
-  const removeItem = async (itemId) => {
-    if (!userId) return
-    setLoading(true)
-    try {
-      const res = await cartService.removeItem(userId, itemId)
-      setCart(res.data.data)
-      toast.success('Item removed')
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const value = useMemo(() => ({
+    cart, loading, pendingId, addToCart, updateItem, removeItem, clearCart, fetchCart,
+  }), [cart, loading, pendingId, addToCart, updateItem, removeItem, clearCart, fetchCart])
 
-  const clearCart = async () => {
-    if (!userId) return
-    try {
-      await cartService.clearCart(userId)
-      setCart({ items: [], totalAmount: 0, itemCount: 0 })
-    } catch {}
-  }
-
-  return (
-    <CartContext.Provider value={{ cart, loading, userId, addToCart, updateItem, removeItem, clearCart, fetchCart }}>
-      {children}
-    </CartContext.Provider>
-  )
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
 
 export function useCart() {

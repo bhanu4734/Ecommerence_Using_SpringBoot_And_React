@@ -8,5 +8,6 @@ public class CategoryResponse {
     private String name;
     private String description;
     private String imageUrl;
-    private int productCount;
+    /** Number of active (visible) products in this category. */
+    private long productCount;
 }

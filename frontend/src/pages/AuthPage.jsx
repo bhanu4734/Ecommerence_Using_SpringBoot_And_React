@@ -1,98 +1,89 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Mail, Lock, User, Phone, MapPin, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
+import Logo from '../components/brand/Logo'
 
 export default function AuthPage({ mode: initialMode = 'login' }) {
   const [mode, setMode] = useState(initialMode)
-  const { login, register, isAuthenticated, isAdmin } = useAuth()
+  const { login, register, isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Once logged in, the redirect below takes over (no separate navigate call, which would race with it).
+  const goHome = () => {}
+
+  const switchMode = (m) => {
+    setMode(m)
+    navigate(m === 'login' ? '/login' : '/register', { replace: true, state: location.state })
+  }
 
   if (isAuthenticated) {
-    return <Navigate to={isAdmin ? '/admin/dashboard' : '/user/home'} replace />
+    // Return to the page that required login, when it is one this user may see.
+    const from = location.state?.from
+    const isAdmin = user?.role === 'ADMIN'
+    const allowed = from?.pathname && (isAdmin ? from.pathname.startsWith('/admin') : from.pathname.startsWith('/user'))
+    return <Navigate to={allowed ? `${from.pathname}${from.search || ''}` : isAdmin ? '/admin/dashboard' : '/user/home'} replace />
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-100 px-4 py-12">
-      {/* Background decoration */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-400/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-primary-600/8 rounded-full blur-3xl" />
+    <div className="min-h-screen grid lg:grid-cols-2 bg-paper">
+      {/* Brand panel */}
+      <div className="relative hidden lg:flex flex-col justify-between bg-ink text-paper p-14 overflow-hidden">
+        <div className="absolute -right-32 -top-32 w-[28rem] h-[28rem] rounded-full bg-primary-600/25 blur-3xl" />
+        <div className="absolute -left-20 bottom-10 w-72 h-72 rounded-full border border-paper/10" />
+        <Logo light size="lg" />
+        <div className="relative">
+          <h1 className="text-6xl font-semibold leading-[0.95]">
+            Everyday things,<br /><span className="italic font-normal text-primary-300">thoughtfully</span> chosen.
+          </h1>
+          <p className="mt-6 text-paper/60 text-lg max-w-md">Hundreds of products across 22 departments, with free shipping on every order.</p>
+        </div>
+        <div className="relative flex gap-10 text-sm">
+          {[['800+', 'Products'], ['22', 'Departments'], ['₹0', 'Shipping']].map(([n, l]) => (
+            <div key={l}><p className="font-display text-3xl font-semibold text-paper">{n}</p><p className="text-paper/50">{l}</p></div>
+          ))}
+        </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-md"
-      >
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2.5 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-glow">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" opacity="0.9"/>
-                <path d="M2 17l10 5 10-5" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M2 12l10 5 10-5" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
-              </svg>
-            </div>
-            <span className="text-2xl font-extrabold text-slate-900 tracking-tight">Nexus</span>
-          </div>
-          <p className="text-slate-500 text-sm">Premium E-Commerce Platform</p>
-        </div>
+      {/* Form panel */}
+      <div className="flex items-center justify-center px-4 py-12 sm:px-10">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="w-full max-w-md">
+          <div className="lg:hidden mb-10 flex justify-center"><Logo size="lg" /></div>
+          <p className="eyebrow mb-2">{mode === 'login' ? 'Welcome back' : 'Join Brivora'}</p>
+          <h2 className="text-4xl font-semibold text-ink mb-8">{mode === 'login' ? 'Sign in to your account' : 'Create your account'}</h2>
 
-        {/* Glass Card */}
-        <div className="bg-white/80 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-glass-xl p-8 relative overflow-hidden">
-          {/* Subtle top gradient */}
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary-500 via-primary-600 to-primary-700 rounded-t-3xl" />
-
-          {/* Tab Toggle */}
-          <div className="flex bg-slate-100 rounded-xl p-1 mb-8">
-            {['login', 'register'].map(tab => (
-              <button
-                key={tab}
-                onClick={() => setMode(tab)}
-                className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 ${
-                  mode === tab
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {tab === 'login' ? 'Sign In' : 'Create Account'}
+          <div className="flex p-1 rounded-full bg-stone-200/60 mb-8" role="tablist">
+            {['login', 'register'].map((tab) => (
+              <button key={tab} type="button" role="tab" aria-selected={mode === tab} onClick={() => switchMode(tab)}
+                className={`flex-1 py-2.5 text-sm font-semibold rounded-full transition-all ${mode === tab ? 'bg-white text-ink shadow-sm' : 'text-stone-500 hover:text-ink'}`}>
+                {tab === 'login' ? 'Sign in' : 'Create account'}
               </button>
             ))}
           </div>
 
           <AnimatePresence mode="wait">
-            {mode === 'login' ? (
-              <LoginForm key="login" onLogin={login} navigate={navigate} />
-            ) : (
-              <RegisterForm key="register" onRegister={register} navigate={navigate} setMode={setMode} />
-            )}
+            {mode === 'login'
+              ? <LoginForm key="login" onLogin={login} onSuccess={goHome} />
+              : <RegisterForm key="register" onRegister={register} onSuccess={goHome} setMode={switchMode} />}
           </AnimatePresence>
-        </div>
 
-        {/* Demo credentials */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mt-6 p-4 bg-white/60 backdrop-blur-lg rounded-2xl border border-slate-200/50 shadow-sm"
-        >
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Demo Credentials</p>
-          <div className="space-y-1.5 text-xs font-mono text-slate-600">
-            <p><span className="text-primary-600 font-semibold">Admin:</span> admin@ecommerce.com</p>
-            <p><span className="text-emerald-600 font-semibold">User:</span> john@example.com</p>
+          <div className="mt-10 p-4 rounded-2xl border border-dashed border-stone-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-500 mb-2">Demo accounts</p>
+            <div className="space-y-1 text-xs font-mono text-stone-600">
+              <p><span className="text-primary-700 font-semibold">Admin</span> admin@ecommerce.com / admin123</p>
+              <p><span className="text-sage-700 font-semibold">Customer</span> john@example.com / john123</p>
+            </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   )
 }
 
-function LoginForm({ onLogin, navigate }) {
+function LoginForm({ onLogin, onSuccess }) {
   const [form, setForm] = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [showPw, setShowPw] = useState(false)
@@ -114,7 +105,7 @@ function LoginForm({ onLogin, navigate }) {
     try {
       const user = await onLogin(form.email, form.password)
       toast.success(`Welcome back, ${user.name}!`)
-      navigate(user.role === 'ADMIN' ? '/admin/dashboard' : '/user/home')
+      onSuccess(user)
     } catch (err) {
       toast.error(err.message)
     } finally {
@@ -145,9 +136,8 @@ function LoginForm({ onLogin, navigate }) {
         type="submit"
         disabled={loading}
         whileTap={{ scale: 0.98 }}
-        className="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl
-          transition-all duration-200 shadow-glow hover:shadow-glow-lg disabled:opacity-60
-          flex items-center justify-center gap-2 text-sm"
+        className="w-full py-3.5 bg-ink hover:bg-ink-muted text-paper font-semibold rounded-full
+          transition-colors duration-200 disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
       >
         {loading ? <Loader2 size={18} className="animate-spin" /> : <>Sign In <ArrowRight size={16} /></>}
       </motion.button>
@@ -155,18 +145,19 @@ function LoginForm({ onLogin, navigate }) {
   )
 }
 
-function RegisterForm({ onRegister, navigate, setMode }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', address: '', role: 'CUSTOMER' })
+function RegisterForm({ onRegister, onSuccess, setMode }) {
+  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', address: '' })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
 
   const validate = () => {
     const e = {}
-    if (!form.name) e.name = 'Name is required'
+    if (form.name.trim().length < 2) e.name = 'Name must be at least 2 characters'
     if (!form.email) e.email = 'Email is required'
     else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Invalid email'
     if (!form.password) e.password = 'Password is required'
-    else if (form.password.length < 4) e.password = 'At least 4 characters'
+    else if (form.password.length < 6) e.password = 'At least 6 characters'
+    if (form.phone && !/^[+\d\s-]{7,20}$/.test(form.phone)) e.phone = 'Invalid phone number'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -178,7 +169,7 @@ function RegisterForm({ onRegister, navigate, setMode }) {
     try {
       const user = await onRegister(form)
       toast.success('Account created!')
-      navigate(user.role === 'ADMIN' ? '/admin/dashboard' : '/user/home')
+      onSuccess(user)
     } catch (err) {
       toast.error(err.message)
     } finally {
@@ -203,8 +194,8 @@ function RegisterForm({ onRegister, navigate, setMode }) {
         onChange={v => setForm(f => ({ ...f, password: v }))} error={errors.password} placeholder="••••••••" />
       <div className="grid grid-cols-2 gap-3">
         <FormField icon={Phone} label="Phone" value={form.phone}
-          onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="Optional" />
-        <FormField icon={MapPin} label="City" value={form.address}
+          onChange={v => setForm(f => ({ ...f, phone: v }))} error={errors.phone} placeholder="Optional" />
+        <FormField icon={MapPin} label="Address" value={form.address}
           onChange={v => setForm(f => ({ ...f, address: v }))} placeholder="Optional" />
       </div>
 
@@ -212,30 +203,32 @@ function RegisterForm({ onRegister, navigate, setMode }) {
         type="submit"
         disabled={loading}
         whileTap={{ scale: 0.98 }}
-        className="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl
-          transition-all duration-200 shadow-glow hover:shadow-glow-lg disabled:opacity-60
-          flex items-center justify-center gap-2 text-sm"
+        className="w-full py-3.5 bg-ink hover:bg-ink-muted text-paper font-semibold rounded-full
+          transition-colors duration-200 disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
       >
         {loading ? <Loader2 size={18} className="animate-spin" /> : <>Create Account <ArrowRight size={16} /></>}
       </motion.button>
 
       <p className="text-center text-sm text-slate-500">
         Already have an account?{' '}
-        <button type="button" onClick={() => setMode('login')} className="text-primary-600 font-semibold hover:underline">Sign in</button>
+        <button type="button" onClick={() => setMode('login')} className="text-primary-700 font-semibold hover:underline">Sign in</button>
       </p>
     </motion.form>
   )
 }
 
 function FormField({ icon: Icon, label, type = 'text', value, onChange, error, placeholder, suffix }) {
+  const id = `field-${label.toLowerCase().replace(/\s+/g, '-')}`
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1.5">{label}</label>
-      <div className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border transition-all duration-200
-        ${error ? 'border-red-300 bg-red-50/50' : 'border-slate-200 bg-slate-50/50 focus-within:border-primary-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-100'}`}>
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-600 mb-1.5">{label}</label>
+      <div className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border bg-white transition-colors duration-200
+        ${error ? 'border-red-300' : 'border-stone-200 focus-within:border-ink'}`}>
         <Icon size={16} className={error ? 'text-red-400' : 'text-slate-400'} />
         <input
+          id={id}
           type={type}
+          autoComplete={type === 'password' ? 'current-password' : type === 'email' ? 'email' : undefined}
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}

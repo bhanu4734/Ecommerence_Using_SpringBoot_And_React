@@ -1,33 +1,39 @@
 import { Link } from 'react-router-dom'
+import { useCategories } from '../../hooks/useCategories'
+import Logo from '../brand/Logo'
 
 export default function Footer() {
+  const { categories } = useCategories()
   return (
-    <footer className="border-t border-slate-200/60 mt-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary-600 flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white"/>
-                <path d="M2 17l10 5 10-5" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-                <path d="M2 12l10 5 10-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" opacity="0.55"/>
-              </svg>
-            </div>
-            <span className="font-bold text-slate-800 text-sm">Nexus</span>
+    <footer className="bg-ink text-paper/70 mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_2fr_1fr]">
+          <div className="space-y-4">
+            <Logo light />
+            <p className="text-sm leading-relaxed max-w-xs">
+              Everyday things, thoughtfully chosen. {categories.length || 'Many'} departments, one calm place to shop.
+            </p>
           </div>
-
-          <p className="text-slate-400 text-xs">© {new Date().getFullYear()} Nexus Commerce · Built with Spring Boot & React</p>
-
-          <nav className="flex gap-4">
-            {[
-              { to: '/user/products', label: 'Shop' },
-              { to: '/user/orders', label: 'Orders' },
-            ].map(({ to, label }) => (
-              <Link key={to} to={to} className="text-slate-400 hover:text-primary-600 text-xs font-medium transition-colors">
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-paper mb-4">Departments</p>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+              {categories.slice(0, 15).map((c) => (
+                <li key={c.id}><Link to={`/user/products?categoryId=${c.id}`} className="hover:text-paper transition-colors">{c.name}</Link></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-paper mb-4">Your account</p>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/user/orders" className="hover:text-paper transition-colors">Orders</Link></li>
+              <li><Link to="/user/cart" className="hover:text-paper transition-colors">Cart</Link></li>
+              <li><Link to="/user/profile" className="hover:text-paper transition-colors">Profile</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-14 pt-6 border-t border-paper/10 flex flex-wrap gap-3 justify-between text-xs">
+          <p>© {new Date().getFullYear()} Brivora. A demo store built with Spring Boot & React.</p>
+          <p className="font-display italic text-paper/50">Made with care.</p>
         </div>
       </div>
     </footer>

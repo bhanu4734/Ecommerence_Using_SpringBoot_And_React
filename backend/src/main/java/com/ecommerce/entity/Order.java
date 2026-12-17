@@ -48,6 +48,22 @@ public class Order {
     private LocalDateTime updatedAt;
 
     public enum OrderStatus {
-        PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED
+        PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED;
+
+        /** Valid lifecycle transitions; DELIVERED and CANCELLED are final. */
+        public java.util.Set<OrderStatus> allowedNext() {
+            return switch (this) {
+                case PENDING -> java.util.EnumSet.of(CONFIRMED, PROCESSING, CANCELLED);
+                case CONFIRMED -> java.util.EnumSet.of(PROCESSING, SHIPPED, CANCELLED);
+                case PROCESSING -> java.util.EnumSet.of(SHIPPED, CANCELLED);
+                case SHIPPED -> java.util.EnumSet.of(DELIVERED);
+                case DELIVERED, CANCELLED -> java.util.EnumSet.noneOf(OrderStatus.class);
+            };
+        }
+
+        /** Customers may cancel only before the order is being processed. */
+        public boolean isCustomerCancellable() {
+            return this == PENDING || this == CONFIRMED;
+        }
     }
 }

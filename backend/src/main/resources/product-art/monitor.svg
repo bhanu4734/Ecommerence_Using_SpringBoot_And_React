@@ -1,0 +1,9 @@
+<!-- shadow:160 -->
+<path d="M272 388 H328 L320 505 H280 Z" fill="url(#gSteel)"/>
+<rect x="185" y="500" width="230" height="26" rx="13" fill="url(#gSteel)"/>
+<rect x="66" y="86" width="468" height="306" rx="16" fill="{{k1}}"/>
+<rect x="78" y="98" width="444" height="282" rx="8" fill="url(#gScreen)"/>
+<circle cx="420" cy="170" r="34" fill="#ffe2a8" opacity=".8"/>
+<path d="M78 320 C170 240 250 300 330 250 C400 210 460 250 522 230 V380 H78 Z" fill="{{a1}}" opacity=".5"/>
+<path d="M78 350 C180 300 280 360 380 320 C440 300 490 320 522 310 V380 H78 Z" fill="{{c1}}" opacity=".7"/>
+<rect x="66" y="380" width="468" height="14" rx="7" fill="url(#gMain)"/>

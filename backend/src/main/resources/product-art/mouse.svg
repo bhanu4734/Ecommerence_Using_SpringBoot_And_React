@@ -1,0 +1,8 @@
+<!-- shadow:160 -->
+<path d="M300 115 C385 115 415 200 415 300 C415 455 372 565 300 565 C228 565 185 455 185 300 C185 200 215 115 300 115 Z" fill="url(#gMain)"/>
+<path d="M300 118 V290" stroke="{{c2}}" stroke-width="4"/>
+<path d="M188 290 C240 310 360 310 412 290" stroke="{{c2}}" stroke-width="3" fill="none" opacity=".5"/>
+<rect x="288" y="170" width="24" height="64" rx="12" fill="{{k1}}"/>
+<rect x="294" y="180" width="12" height="44" rx="6" fill="{{a1}}"/>
+<ellipse cx="245" cy="210" rx="22" ry="62" fill="#fff" opacity=".2" transform="rotate(-12 245 210)"/>
+<text x="300" y="470" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="4" fill="{{c3}}">{{BRAND}}</text>

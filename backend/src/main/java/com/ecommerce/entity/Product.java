@@ -30,7 +30,7 @@ public class Product {
     @Builder.Default
     private Integer stockQuantity = 0;
 
-    @Column
+    @Column(length = 1000)
     private String imageUrl;
 
     @Column

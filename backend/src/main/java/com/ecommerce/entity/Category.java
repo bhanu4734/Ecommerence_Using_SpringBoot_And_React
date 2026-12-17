@@ -24,7 +24,8 @@ public class Category {
     @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // No cascade: deleting a category must never silently delete its products (they may be on orders).
+    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Product> products = new ArrayList<>();
 }

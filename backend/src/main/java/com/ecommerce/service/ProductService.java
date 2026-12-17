@@ -7,10 +7,13 @@ import org.springframework.data.domain.Pageable;
 
 public interface ProductService {
     ProductResponse createProduct(ProductRequest request);
-    ProductResponse getProductById(Long id);
-    Page<ProductResponse> getAllProducts(Pageable pageable);
-    Page<ProductResponse> getProductsByCategory(Long categoryId, Pageable pageable);
-    Page<ProductResponse> searchProducts(String keyword, Long categoryId, Pageable pageable);
+    ProductResponse getProductById(Long id, boolean includeInactive);
+    Page<ProductResponse> searchProducts(ProductFilter filter, Pageable pageable);
+
+    /** Search criteria; null fields are ignored. */
+    record ProductFilter(String keyword, Long categoryId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
+                         boolean inStockOnly, boolean includeInactive) {}
     ProductResponse updateProduct(Long id, ProductRequest request);
-    void deleteProduct(Long id);
+    /** Deletes the product, or deactivates it when it appears on past orders. Returns true if hard-deleted. */
+    boolean deleteProduct(Long id);
 }

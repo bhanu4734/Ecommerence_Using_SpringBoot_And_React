@@ -1,6 +1,7 @@
 package com.ecommerce.dto.response;
 
 import lombok.Data;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -10,5 +11,6 @@ public class CartResponse {
     private Long userId;
     private List<CartItemResponse> items;
     private BigDecimal totalAmount;
+    /** Total number of units across all lines. */
     private int itemCount;
 }

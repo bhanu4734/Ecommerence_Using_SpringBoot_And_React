@@ -4,13 +4,18 @@ import com.ecommerce.entity.*;
 import com.ecommerce.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Component
+@Order(1)
 @RequiredArgsConstructor
 @Slf4j
 public class DataLoader implements CommandLineRunner {
@@ -18,9 +23,17 @@ public class DataLoader implements CommandLineRunner {
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.seed.enabled:true}")
+    private boolean seedEnabled;
 
     @Override
+    @Transactional
     public void run(String... args) {
+        upgradeLegacyPasswords();
+
+        if (!seedEnabled) return;
         if (userRepository.count() > 0) {
             log.info("Database already seeded. Skipping.");
             return;
@@ -31,12 +44,12 @@ public class DataLoader implements CommandLineRunner {
         // Users
         userRepository.save(User.builder()
                 .name("Admin User").email("admin@ecommerce.com")
-                .password("admin123").role(User.Role.ADMIN)
+                .password(passwordEncoder.encode("admin123")).role(User.Role.ADMIN)
                 .phone("9876543210").address("123 Admin St, Mumbai").build());
 
         userRepository.save(User.builder()
                 .name("John Doe").email("john@example.com")
-                .password("john123").role(User.Role.CUSTOMER)
+                .password(passwordEncoder.encode("john123")).role(User.Role.CUSTOMER)
                 .phone("9876501234").address("456 Customer Ave, Bangalore").build());
 
         // Categories
@@ -113,5 +126,16 @@ public class DataLoader implements CommandLineRunner {
 
         log.info("Sample data seeded: {} users, {} categories, {} products",
                 userRepository.count(), categoryRepository.count(), productRepository.count());
+    }
+
+    /** Earlier versions stored plaintext passwords; hash any that are not BCrypt yet so those accounts keep working. */
+    private void upgradeLegacyPasswords() {
+        List<User> legacy = userRepository.findAll().stream()
+                .filter(u -> u.getPassword() != null && !u.getPassword().matches("^\\$2[aby]?\\$\\d{2}\\$.{53}$"))
+                .toList();
+        if (legacy.isEmpty()) return;
+        legacy.forEach(u -> u.setPassword(passwordEncoder.encode(u.getPassword())));
+        userRepository.saveAll(legacy);
+        log.warn("Hashed {} legacy plaintext password(s)", legacy.size());
     }
 }

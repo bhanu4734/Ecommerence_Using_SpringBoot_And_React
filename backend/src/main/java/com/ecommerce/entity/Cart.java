@@ -34,6 +34,7 @@ public class Cart {
     private LocalDateTime updatedAt;
 
     public void recalculateTotal() {
+        // Always priced from the current product price so the stored total never goes stale.
         this.totalAmount = items.stream()
                 .map(item -> item.getProduct().getPrice()
                         .multiply(BigDecimal.valueOf(item.getQuantity())))

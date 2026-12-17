@@ -1,0 +1,9 @@
+<!-- shadow:230 -->
+<g fill="none" stroke-width="16" stroke-linecap="round">
+<ellipse cx="300" cy="380" rx="170" ry="120" stroke="{{c2}}"/>
+<ellipse cx="290" cy="365" rx="150" ry="110" stroke="{{c1}}"/>
+<ellipse cx="310" cy="395" rx="160" ry="115" stroke="{{c3}}"/>
+<path d="M150 420 C110 470 120 540 170 560" stroke="{{c1}}"/>
+<path d="M460 360 C520 330 530 260 490 220" stroke="{{c1}}"/></g>
+<rect x="150" y="540" width="70" height="40" rx="12" fill="{{c2}}"/><rect x="216" y="550" width="40" height="20" rx="8" fill="url(#gSteel)"/>
+<g transform="rotate(-60 490 210)"><rect x="455" y="190" width="70" height="40" rx="12" fill="{{c2}}"/><rect x="520" y="200" width="40" height="20" rx="8" fill="url(#gSteel)"/></g>

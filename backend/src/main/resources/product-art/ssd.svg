@@ -1,0 +1,10 @@
+<!-- shadow:190 -->
+<path d="M300 200 C300 120 400 100 440 150 C480 200 470 260 430 280" fill="none" stroke="{{k2}}" stroke-width="12" stroke-linecap="round"/>
+<g transform="rotate(-10 300 380)">
+<rect x="202" y="212" width="216" height="330" rx="30" fill="{{c2}}"/>
+<rect x="190" y="200" width="216" height="330" rx="30" fill="url(#gMain)"/>
+<rect x="272" y="190" width="52" height="16" rx="6" fill="{{k1}}"/>
+<circle cx="298" cy="495" r="6" fill="{{a1}}"/>
+<text x="298" y="380" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="{{w1}}" opacity=".9">{{BRAND}}</text>
+<text x="298" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="3" fill="{{w1}}" opacity=".7">1TB SSD</text>
+<rect x="206" y="220" width="12" height="280" rx="6" fill="#fff" opacity=".2"/></g>

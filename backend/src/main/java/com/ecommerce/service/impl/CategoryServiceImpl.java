@@ -6,65 +6,83 @@ import com.ecommerce.entity.Category;
 import com.ecommerce.exception.BusinessException;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.repository.CategoryRepository;
+import com.ecommerce.repository.ProductRepository;
 import com.ecommerce.service.CategoryService;
+import com.ecommerce.service.mapper.EntityMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-@Service @RequiredArgsConstructor @Slf4j @Transactional
+import static com.ecommerce.service.impl.AuthServiceImpl.blankToNull;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
-    private final ModelMapper modelMapper;
+    private final ProductRepository productRepository;
+    private final EntityMapper mapper;
 
     @Override
     public CategoryResponse createCategory(CategoryRequest request) {
-        if (categoryRepository.existsByName(request.getName())) {
-            throw new BusinessException("Category already exists: " + request.getName());
+        String name = request.getName().trim();
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new BusinessException("Category already exists: " + name);
         }
-        Category category = Category.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .imageUrl(request.getImageUrl())
-                .build();
-        return toResponse(categoryRepository.save(category));
+        Category category = categoryRepository.save(Category.builder()
+                .name(name)
+                .description(blankToNull(request.getDescription()))
+                .imageUrl(blankToNull(request.getImageUrl()))
+                .build());
+        return mapper.toCategory(category, 0);
     }
 
-    @Override @Transactional(readOnly = true)
+    @Override
+    @Transactional(readOnly = true)
     public CategoryResponse getCategoryById(Long id) {
-        return toResponse(categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id)));
+        Category c = findCategory(id);
+        return mapper.toCategory(c, productRepository.countActiveByCategoryId(id));
     }
 
-    @Override @Transactional(readOnly = true)
+    @Override
+    @Transactional(readOnly = true)
     public List<CategoryResponse> getAllCategories() {
-        return categoryRepository.findAll().stream().map(this::toResponse).collect(Collectors.toList());
+        Map<Long, Long> counts = productRepository.countActiveByCategory().stream()
+                .collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+        return categoryRepository.findAllByOrderByNameAsc().stream()
+                .map(c -> mapper.toCategory(c, counts.getOrDefault(c.getId(), 0L)))
+                .toList();
     }
 
     @Override
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
-        Category cat = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id));
-        cat.setName(request.getName());
-        cat.setDescription(request.getDescription());
-        cat.setImageUrl(request.getImageUrl());
-        return toResponse(categoryRepository.save(cat));
+        Category cat = findCategory(id);
+        String name = request.getName().trim();
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
+            throw new BusinessException("Category already exists: " + name);
+        }
+        cat.setName(name);
+        cat.setDescription(blankToNull(request.getDescription()));
+        cat.setImageUrl(blankToNull(request.getImageUrl()));
+        return mapper.toCategory(categoryRepository.save(cat), productRepository.countActiveByCategoryId(id));
     }
 
     @Override
     public void deleteCategory(Long id) {
-        if (!categoryRepository.existsById(id)) throw new ResourceNotFoundException("Category", id);
-        categoryRepository.deleteById(id);
+        Category cat = findCategory(id);
+        if (productRepository.existsByCategoryId(id)) {
+            throw new BusinessException("Category '" + cat.getName()
+                    + "' still has products (including inactive ones). Move or delete them first.");
+        }
+        categoryRepository.delete(cat);
     }
 
-    private CategoryResponse toResponse(Category c) {
-        CategoryResponse r = modelMapper.map(c, CategoryResponse.class);
-        r.setProductCount(c.getProducts().size());
-        return r;
+    private Category findCategory(Long id) {
+        return categoryRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Category", id));
     }
 }

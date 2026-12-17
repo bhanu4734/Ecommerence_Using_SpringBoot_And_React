@@ -1,0 +1,11 @@
+<!-- shadow:270 -->
+<path d="M88 470 L512 470 L566 540 L34 540 Z" fill="url(#gMain)"/>
+<rect x="34" y="538" width="532" height="18" rx="9" fill="{{c2}}"/>
+<g fill="{{c2}}" opacity=".55"><rect x="140" y="482" width="320" height="10" rx="3"/><rect x="126" y="498" width="348" height="10" rx="3"/></g>
+<path d="M245 514 H355 L362 532 H238 Z" fill="{{c3}}" opacity=".8"/>
+<rect x="124" y="120" width="352" height="350" rx="20" fill="url(#gMain)"/>
+<rect x="138" y="134" width="324" height="322" rx="10" fill="{{k1}}"/>
+<rect x="146" y="142" width="308" height="300" rx="6" fill="url(#gScreen)"/>
+<path d="M146 360 C230 300 300 340 454 270 V442 H146 Z" fill="{{a1}}" opacity=".45"/>
+<path d="M146 400 C250 340 340 400 454 350 V442 H146 Z" fill="{{c1}}" opacity=".55"/>
+<circle cx="380" cy="220" r="30" fill="#fff" opacity=".25"/>
